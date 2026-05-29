@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Unstable TD Trade Hub</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root{
+--bg:#07070b;
+--panel:#111118;
+--panel2:#181823;
+--border:#2a2a38;
+--text:#ffffff;
+--muted:#9ca3af;
+--accent:#7c4dff;
+--green:#00ff88;
+--red:#ff5c5c;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+font-family:Inter,sans-serif;
+background:radial-gradient(circle at top,#141427 0%,#07070b 60%);
+color:white;
+min-height:100vh;
+overflow-x:hidden;
+}
+
+/* HEADER */
+header{
+padding:24px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+border-bottom:1px solid #1e1e2d;
+background:rgba(8,8,14,0.8);
+position:sticky;
+top:0;
+z-index:100;
+}
+
+.logo{font-size:26px;font-weight:800;}
+.logo span{color:#7c4dff;}
+
+.viewer{
+margin-left:12px;
+color:#00ff88;
+font-weight:700;
+font-size:14px;
+}
+
+/* MAIN */
+.main{
+display:grid;
+grid-template-columns:1fr 380px;
+gap:20px;
+padding:20px;
+}
+
+.panel{
+background:rgba(17,17,24,0.9);
+border:1px solid #232334;
+border-radius:24px;
+padding:18px;
+}
+
+/* TRADE */
+.trade-wrapper{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:18px;
+}
+
+.trade-grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:12px;
+}
+
+.slot{
+height:110px;
+background:#181823;
+border:1px solid #29293a;
+border-radius:18px;
+display:flex;
+align-items:center;
+justify-content:center;
+cursor:pointer;
+}
+
+/* UNIT LIST */
+.sidebar{height:calc(100vh - 120px);overflow-y:auto;}
+
+.unit-list{display:flex;flex-direction:column;gap:10px;}
+
+.unit{
+background:#181823;
+border:1px solid #2a2a38;
+border-radius:18px;
+padding:14px;
+cursor:pointer;
+}
+
+/* RESULT */
+.result-panel{
+margin-top:18px;
+padding:18px;
+background:#181823;
+border-radius:18px;
+text-align:center;
+}
+
+/* REVIEW */
+.review-box{
+margin-top:18px;
+padding:18px;
+background:#181823;
+border-radius:18px;
+}
+
+.review-item{
+border-bottom:1px solid #2a2a38;
+padding:10px 0;
+}
+
+.stars{
+color:#ffd24d;
+}
+
+input, textarea, select, button{
+background:#181823;
+border:1px solid #2a2a38;
+color:white;
+padding:10px;
+border-radius:12px;
+margin-top:8px;
+width:100%;
+}
+
+button{
+cursor:pointer;
+font-weight:700;
+}
+
+button:hover{
+border-color:#7c4dff;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">💎 <span>Unstable TD</span> Trade Hub <span class="viewer" id="viewerCount">👀 1 viewing</span></div>
+</header>
+
+<div class="main">
+
+<div>
+
+<div class="trade-wrapper">
+
+<div class="panel">
+<h2>🟦 Your Trade</h2>
+<div class="trade-grid" id="you"></div>
+</div>
+
+<div class="panel">
+<h2>🟥 Their Trade</h2>
+<div class="trade-grid" id="them"></div>
+</div>
+
+</div>
+
+<div class="panel result-panel">
+<div id="resultValue">0 VS 0</div>
+<div id="resultStatus">🤝 Fair Trade</div>
+</div>
+
+<!-- ⭐ REVIEW SYSTEM -->
+<div class="panel review-box">
+<h3>⭐ Reviews</h3>
+
+<input type="number" id="rating" min="1" max="5" placeholder="Rating (1-5)">
+<textarea id="reviewText" placeholder="Write a review..."></textarea>
+<button onclick="submitReview()">Submit Review</button>
+
+<div id="reviews"></div>
+</div>
+
+</div>
+
+<div class="panel sidebar">
+<h2>📊 Units</h2>
+<div class="unit-list" id="unitList"></div>
+</div>
+
+</div>
+
+<script>
+
+/* ================= VIEWERS SYSTEM ================= */
+
+const tabId = Math.random().toString(36).substr(2,9);
+
+function updatePresence(){
+localStorage.setItem("viewer_"+tabId, Date.now());
+}
+
+function getViewers(){
+let now = Date.now();
+let count = 0;
+
+for(let i=0;i<localStorage.length;i++){
+let key = localStorage.key(i);
+if(key.startsWith("viewer_")){
+let last = Number(localStorage.getItem(key));
+if(now - last < 8000) count++;
+}
+}
+
+document.getElementById("viewerCount").innerText =
+`👀 ${count} viewing`;
+}
+
+setInterval(updatePresence,3000);
+setInterval(getViewers,3000);
+updatePresence();
+
+/* ================= REVIEWS ================= */
+
+function submitReview(){
+let rating = document.getElementById("rating").value;
+let text = document.getElementById("reviewText").value;
+
+if(!rating || !text) return;
+
+let reviews = JSON.parse(localStorage.getItem("reviews") || "[]");
+
+reviews.unshift({
+rating,
+text,
+time:Date.now()
+});
+
+localStorage.setItem("reviews",JSON.stringify(reviews));
+
+renderReviews();
+}
+
+function renderReviews(){
+let reviews = JSON.parse(localStorage.getItem("reviews") || "[]");
+
+let html = "";
+
+reviews.forEach(r=>{
+html += `
+<div class="review-item">
+<div class="stars">${"⭐".repeat(r.rating)}</div>
+<div>${r.text}</div>
+</div>
+`;
+});
+
+document.getElementById("reviews").innerHTML = html;
+}
+
+renderReviews();
+
+/* ================= YOUR ORIGINAL DATA ================= */
+
+const units = [
+{name:"Lawman",value:10,demand:"Stable",rarity:"Common",genre:"Basic",passive:"None"},
+{name:"Pirate",value:10,demand:"Stable",rarity:"Common",genre:"Basic",passive:"None"},
+{name:"Boosfer",value:20,value:20,demand:"Unstable",rarity:"Legend",genre:"Booster",passive:"Attacks while boosting"}
+];
+
+/* ================= SLOT SYSTEM ================= */
+
+let currentSlot=null;
+
+function createSlots(id){
+let grid=document.getElementById(id);
+for(let i=0;i<6;i++){
+let s=document.createElement("div");
+s.className="slot";
+s.innerHTML="+";
+s.onclick=()=>currentSlot=s;
+grid.appendChild(s);
+}
+}
+
+createSlots("you");
+createSlots("them");
+
+function updateTrade(){}
+
+/* ================= INIT ================= */
+
+</script>
+
+</body>
+</html>
