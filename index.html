@@ -1,307 +1,350 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Unstable TD Trade Hub</title>
 
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
 <style>
-:root{
---bg:#07070b;
---panel:#111118;
---panel2:#181823;
---border:#2a2a38;
---text:#ffffff;
---muted:#9ca3af;
---accent:#7c4dff;
---green:#00ff88;
---red:#ff5c5c;
+body {
+  margin: 0;
+  font-family: Arial;
+  background: radial-gradient(#0a0a12, #050508);
+  color: white;
+  overflow: hidden;
 }
 
-*{margin:0;padding:0;box-sizing:border-box;}
+/* LOADING SCREEN */
+#loading {
+  position: fixed;
+  inset: 0;
+  background: black;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  z-index: 999;
+}
 
-body{
-font-family:Inter,sans-serif;
-background:radial-gradient(circle at top,#141427 0%,#07070b 60%);
-color:white;
-min-height:100vh;
-overflow-x:hidden;
+.loader {
+  width: 60px;
+  height: 60px;
+  border: 4px solid #333;
+  border-top: 4px solid #7c4dff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  100% { transform: rotate(360deg); }
 }
 
 /* HEADER */
-header{
-padding:24px;
-display:flex;
-justify-content:space-between;
-align-items:center;
-border-bottom:1px solid #1e1e2d;
-background:rgba(8,8,14,0.8);
-position:sticky;
-top:0;
-z-index:100;
-}
-
-.logo{font-size:26px;font-weight:800;}
-.logo span{color:#7c4dff;}
-
-.viewer{
-margin-left:12px;
-color:#00ff88;
-font-weight:700;
-font-size:14px;
+header {
+  text-align: center;
+  padding: 20px;
 }
 
 /* MAIN */
-.main{
-display:grid;
-grid-template-columns:1fr 380px;
-gap:20px;
-padding:20px;
+.container {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  padding: 10px;
 }
 
-.panel{
-background:rgba(17,17,24,0.9);
-border:1px solid #232334;
-border-radius:24px;
-padding:18px;
+/* PANEL */
+.panel {
+  background: #12121b;
+  padding: 20px;
+  border-radius: 16px;
+  width: 420px;
 }
 
-/* TRADE */
-.trade-wrapper{
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:18px;
+/* GRID */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 10px;
 }
 
-.trade-grid{
-display:grid;
-grid-template-columns:repeat(3,1fr);
-gap:12px;
+/* SLOT */
+.slot {
+  background: #1c1c28;
+  height: 95px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  position: relative;
+  transition: 0.2s;
 }
 
-.slot{
-height:110px;
-background:#181823;
-border:1px solid #29293a;
-border-radius:18px;
-display:flex;
-align-items:center;
-justify-content:center;
-cursor:pointer;
+.slot:hover {
+  transform: scale(1.05);
 }
 
-/* UNIT LIST */
-.sidebar{height:calc(100vh - 120px);overflow-y:auto;}
+/* SELECTED OUTLINE */
+.selected {
+  outline: 2px solid #7c4dff;
+  box-shadow: 0 0 15px #7c4dff;
+}
 
-.unit-list{display:flex;flex-direction:column;gap:10px;}
+/* ITEM TEXT */
+.item {
+  text-align: center;
+  font-size: 12px;
+}
 
-.unit{
-background:#181823;
-border:1px solid #2a2a38;
-border-radius:18px;
-padding:14px;
-cursor:pointer;
+/* REMOVE BUTTON */
+.remove {
+  position: absolute;
+  top: 5px;
+  right: 7px;
+  font-size: 14px;
+  cursor: pointer;
+  color: red;
+}
+
+/* MODAL */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-box {
+  background: #141420;
+  padding: 20px;
+  width: 520px;
+  border-radius: 14px;
+}
+
+input {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  margin-bottom: 10px;
+}
+
+.item-btn {
+  padding: 10px;
+  margin: 6px 0;
+  background: #1e1e2d;
+  border-radius: 10px;
+  cursor: pointer;
 }
 
 /* RESULT */
-.result-panel{
-margin-top:18px;
-padding:18px;
-background:#181823;
-border-radius:18px;
-text-align:center;
+.result {
+  text-align: center;
+  margin-top: 10px;
 }
-
-/* REVIEW */
-.review-box{
-margin-top:18px;
-padding:18px;
-background:#181823;
-border-radius:18px;
-}
-
-.review-item{
-border-bottom:1px solid #2a2a38;
-padding:10px 0;
-}
-
-.stars{
-color:#ffd24d;
-}
-
-input, textarea, select, button{
-background:#181823;
-border:1px solid #2a2a38;
-color:white;
-padding:10px;
-border-radius:12px;
-margin-top:8px;
-width:100%;
-}
-
-button{
-cursor:pointer;
-font-weight:700;
-}
-
-button:hover{
-border-color:#7c4dff;
-}
-
 </style>
 </head>
 
 <body>
 
+<!-- LOADING -->
+<div id="loading">
+  <div class="loader"></div>
+  <p>Loading Trade Hub...</p>
+</div>
+
 <header>
-<div class="logo">💎 <span>Unstable TD</span> Trade Hub <span class="viewer" id="viewerCount">👀 1 viewing</span></div>
+  <h1>💎 Unstable TD Trade Hub</h1>
 </header>
 
-<div class="main">
+<div class="container">
 
-<div>
+  <div class="panel">
+    <h2>You</h2>
+    <div class="grid" id="you"></div>
+  </div>
 
-<div class="trade-wrapper">
-
-<div class="panel">
-<h2>🟦 Your Trade</h2>
-<div class="trade-grid" id="you"></div>
-</div>
-
-<div class="panel">
-<h2>🟥 Their Trade</h2>
-<div class="trade-grid" id="them"></div>
-</div>
+  <div class="panel">
+    <h2>Them</h2>
+    <div class="grid" id="them"></div>
+  </div>
 
 </div>
 
-<div class="panel result-panel">
-<div id="resultValue">0 VS 0</div>
-<div id="resultStatus">🤝 Fair Trade</div>
-</div>
+<div class="result" id="result">Value: 0 vs 0</div>
 
-<!-- ⭐ REVIEW SYSTEM -->
-<div class="panel review-box">
-<h3>⭐ Reviews</h3>
-
-<input type="number" id="rating" min="1" max="5" placeholder="Rating (1-5)">
-<textarea id="reviewText" placeholder="Write a review..."></textarea>
-<button onclick="submitReview()">Submit Review</button>
-
-<div id="reviews"></div>
-</div>
-
-</div>
-
-<div class="panel sidebar">
-<h2>📊 Units</h2>
-<div class="unit-list" id="unitList"></div>
-</div>
-
+<!-- MODAL -->
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <input id="search" placeholder="Search units...">
+    <div id="list"></div>
+  </div>
 </div>
 
 <script>
 
-/* ================= VIEWERS SYSTEM ================= */
-
-const tabId = Math.random().toString(36).substr(2,9);
-
-function updatePresence(){
-localStorage.setItem("viewer_"+tabId, Date.now());
-}
-
-function getViewers(){
-let now = Date.now();
-let count = 0;
-
-for(let i=0;i<localStorage.length;i++){
-let key = localStorage.key(i);
-if(key.startsWith("viewer_")){
-let last = Number(localStorage.getItem(key));
-if(now - last < 8000) count++;
-}
-}
-
-document.getElementById("viewerCount").innerText =
-`👀 ${count} viewing`;
-}
-
-setInterval(updatePresence,3000);
-setInterval(getViewers,3000);
-updatePresence();
-
-/* ================= REVIEWS ================= */
-
-function submitReview(){
-let rating = document.getElementById("rating").value;
-let text = document.getElementById("reviewText").value;
-
-if(!rating || !text) return;
-
-let reviews = JSON.parse(localStorage.getItem("reviews") || "[]");
-
-reviews.unshift({
-rating,
-text,
-time:Date.now()
-});
-
-localStorage.setItem("reviews",JSON.stringify(reviews));
-
-renderReviews();
-}
-
-function renderReviews(){
-let reviews = JSON.parse(localStorage.getItem("reviews") || "[]");
-
-let html = "";
-
-reviews.forEach(r=>{
-html += `
-<div class="review-item">
-<div class="stars">${"⭐".repeat(r.rating)}</div>
-<div>${r.text}</div>
-</div>
-`;
-});
-
-document.getElementById("reviews").innerHTML = html;
-}
-
-renderReviews();
-
-/* ================= YOUR ORIGINAL DATA ================= */
-
-const units = [
-{name:"Lawman",value:10,demand:"Stable",rarity:"Common",genre:"Basic",passive:"None"},
-{name:"Pirate",value:10,demand:"Stable",rarity:"Common",genre:"Basic",passive:"None"},
-{name:"Boosfer",value:20,value:20,demand:"Unstable",rarity:"Legend",genre:"Booster",passive:"Attacks while boosting"}
+/* =========================
+   DATA
+========================= */
+const items = [
+  {name:"Lawman", value:10, rarity:"Common"},
+  {name:"Pirate", value:10, rarity:"Common"},
+  {name:"Boosfer", value:20, rarity:"Legend"},
+  {name:"Eggchan", value:25, rarity:"Legend"},
+  {name:"Spepticle", value:200, rarity:"Exclusive"},
+  {name:"Mapicc", value:175, rarity:"Arcane"},
+  {name:"Wifies", value:400, rarity:"Mystic"},
+  {name:"TheoBaldTheBird", value:600, rarity:"Mystic"},
+  {name:"Manepear", value:4000, rarity:"Enchanted"},
+  {name:"ParrotX2", value:3000, rarity:"Enchanted"},
+  {name:"Wemmbu", value:6500, rarity:"Enchanted"},
+  {name:"Flamefrags", value:9000, rarity:"Transcendent"},
+  {name:"Wemblob", value:3000, rarity:"Exclusive"},
+  {name:"Eggball", value:40500, rarity:"Exclusive"},
+  {name:"Swight", value:1750, rarity:"Exclusive"},
+  {name:"Leow0ok", value:500, rarity:"Basic"},
+  {name:"LettuceK", value:12750, rarity:"Elusive"},
+  {name:"Director", value:50000, rarity:"Elusive"}
 ];
 
-/* ================= SLOT SYSTEM ================= */
+let selectedSlot = null;
 
-let currentSlot=null;
+/* =========================
+   GRID
+========================= */
+function makeGrid(id) {
+  const grid = document.getElementById(id);
 
-function createSlots(id){
-let grid=document.getElementById(id);
-for(let i=0;i<6;i++){
-let s=document.createElement("div");
-s.className="slot";
-s.innerHTML="+";
-s.onclick=()=>currentSlot=s;
-grid.appendChild(s);
+  for (let i = 0; i < 6; i++) {
+    let slot = document.createElement("div");
+    slot.className = "slot";
+    slot.onclick = () => openModal(slot);
+
+    slot.innerHTML = "+";
+
+    grid.appendChild(slot);
+  }
 }
+
+makeGrid("you");
+makeGrid("them");
+
+/* =========================
+   MODAL
+========================= */
+const modal = document.getElementById("modal");
+const list = document.getElementById("list");
+
+function openModal(slot) {
+  selectedSlot = slot;
+
+  document.querySelectorAll(".slot").forEach(s => s.classList.remove("selected"));
+  slot.classList.add("selected");
+
+  modal.style.display = "flex";
+  render("");
 }
 
-createSlots("you");
-createSlots("them");
+function render(filter) {
+  list.innerHTML = "";
 
-function updateTrade(){}
+  items
+  .filter(i => i.name.toLowerCase().includes(filter.toLowerCase()))
+  .forEach(i => {
 
-/* ================= INIT ================= */
+    let glow = Math.min(i.value / 1000, 30);
+
+    let div = document.createElement("div");
+    div.className = "item-btn";
+    div.style.boxShadow = `0 0 ${glow}px #7c4dff`;
+
+    div.innerHTML = `
+      <b>${i.name}</b><br>
+      Value: ${i.value}
+    `;
+
+    div.onclick = () => {
+      setSlot(selectedSlot, i);
+      modal.style.display = "none";
+      update();
+    };
+
+    list.appendChild(div);
+  });
+}
+
+document.getElementById("search").oninput = e => render(e.target.value);
+
+modal.onclick = e => {
+  if (e.target === modal) modal.style.display = "none";
+};
+
+/* =========================
+   SLOT SET / REMOVE
+========================= */
+function setSlot(slot, item) {
+
+  slot.value = item.value;
+  slot.itemName = item.name;
+
+  slot.innerHTML = `
+    <div class="item">
+      <b>${item.name}</b><br>
+      ${item.value}
+    </div>
+    <div class="remove" onclick="removeItem(event, this.parentElement.parentElement)">✖</div>
+  `;
+}
+
+function removeItem(e, slot) {
+  e.stopPropagation();
+
+  slot.value = 0;
+  slot.itemName = "";
+
+  slot.innerHTML = "+";
+
+  update();
+}
+
+/* =========================
+   CALC
+========================= */
+function sum(id) {
+  let total = 0;
+
+  document.querySelectorAll(`#${id} .slot`).forEach(s => {
+    total += Number(s.value || 0);
+  });
+
+  return total;
+}
+
+function update() {
+  let a = sum("you");
+  let b = sum("them");
+
+  let diff = a - b;
+
+  let result = "🤝 FAIR TRADE";
+  if (diff > 500) result = "📈 YOU WIN";
+  if (diff < -500) result = "📉 THEM WIN";
+
+  document.getElementById("result").innerText =
+    `Value: ${a} vs ${b} | ${result}`;
+}
+
+/* =========================
+   LOADING SCREEN
+========================= */
+window.onload = () => {
+  setTimeout(() => {
+    document.getElementById("loading").style.display = "none";
+    document.body.style.overflow = "auto";
+  }, 1200);
+};
 
 </script>
 
